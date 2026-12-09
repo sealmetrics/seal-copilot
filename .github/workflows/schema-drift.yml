@@ -27,17 +27,17 @@ jobs:
       - name: Which tools each transport announces
         id: transports
         run: |
-          node evals/dump-transport-tools.mjs > transports.txt 2>&1 || echo "DRIFT" >> $GITHUB_OUTPUT
+          node evals/dump-transport-tools.mjs > transports.txt 2>&1 || echo "DRIFT=true" >> "$GITHUB_OUTPUT"
           cat transports.txt
       - name: MCP schema and event taxonomy
         id: schema
         env:
           SEALMETRICS_API_KEY: ${{ secrets.SEALMETRICS_API_KEY }}
         run: |
-          node evals/check-schema-drift.mjs > drift.txt 2>&1 || echo "DRIFT" >> $GITHUB_OUTPUT
+          node evals/check-schema-drift.mjs > drift.txt 2>&1 || echo "DRIFT=true" >> "$GITHUB_OUTPUT"
           cat drift.txt
       - name: Open an issue when something moved
-        if: contains(steps.schema.outputs.DRIFT, 'DRIFT') || contains(steps.transports.outputs.DRIFT, 'DRIFT')
+        if: steps.schema.outputs.DRIFT == 'true' || steps.transports.outputs.DRIFT == 'true'
         uses: actions/github-script@v7
         with:
           script: |
